@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Download, FileText } from 'lucide-react'
 import {
   Button,
@@ -32,7 +33,46 @@ export const Route = createFileRoute('/reports')({
   component: ReportsPage,
 })
 
+const CATEGORY_TRANSLATION_KEYS: Record<ExpenseCategory, string> = {
+  advertising: 'expenses.categories.advertising',
+  car_and_truck: 'expenses.categories.car_and_truck',
+  commissions_and_fees: 'expenses.categories.commissions_and_fees',
+  legal_and_professional: 'expenses.categories.legal_and_professional',
+  office_expense: 'expenses.categories.office_expense',
+  rent_vehicles: 'expenses.categories.rent_vehicles',
+  repairs_and_maintenance: 'expenses.categories.repairs_and_maintenance',
+  supplies: 'expenses.categories.supplies',
+  taxes_and_licenses: 'expenses.categories.taxes_and_licenses',
+  travel: 'expenses.categories.travel',
+  meals: 'expenses.categories.meals',
+  utilities: 'expenses.categories.utilities',
+  other_expenses: 'expenses.categories.other_expenses',
+  cleaning_supplies: 'expenses.categories.cleaning_supplies',
+  equipment: 'expenses.categories.equipment',
+  uniforms: 'expenses.categories.uniforms',
+  phone: 'expenses.categories.phone',
+  software: 'expenses.categories.software',
+  training: 'expenses.categories.training',
+  bank_fees: 'expenses.categories.bank_fees',
+}
+
+const MONTH_KEYS = [
+  'reports.months.january',
+  'reports.months.february',
+  'reports.months.march',
+  'reports.months.april',
+  'reports.months.may',
+  'reports.months.june',
+  'reports.months.july',
+  'reports.months.august',
+  'reports.months.september',
+  'reports.months.october',
+  'reports.months.november',
+  'reports.months.december',
+]
+
 function ReportsPage() {
+  const { t } = useTranslation()
   const currentYear = new Date().getFullYear()
   const [year, setYear] = useState(currentYear)
   const { data: incomeData, loading: incomeLoading } = useIncome(year)
@@ -89,10 +129,7 @@ function ReportsPage() {
     return monthly
   }, [expenseData])
 
-  const months = [
-    'January', 'February', 'March', 'April', 'May', 'June',
-    'July', 'August', 'September', 'October', 'November', 'December',
-  ]
+  const months = MONTH_KEYS.map(key => t(key))
 
   // Self-employment tax calculations
   const selfEmploymentTax = Math.max(0, netProfit * 0.9235 * 0.153)
@@ -143,8 +180,8 @@ function ReportsPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1>Tax Reports</h1>
-          <p className="text-muted-foreground">Schedule C summary and tax estimates for {year}</p>
+          <h1>{t('reports.title')}</h1>
+          <p className="text-muted-foreground">{t('reports.subtitle', { year })}</p>
         </div>
         <Select value={year.toString()} onValueChange={(v) => setYear(Number(v))}>
           <SelectTrigger className="w-32">
@@ -161,14 +198,14 @@ function ReportsPage() {
       </div>
 
       {loading ? (
-        <div className="text-center text-muted-foreground">Loading...</div>
+        <div className="text-center text-muted-foreground">{t('common.loading')}</div>
       ) : (
         <Tabs defaultValue="summary" className="space-y-6">
           <TabsList>
-            <TabsTrigger value="summary">Summary</TabsTrigger>
-            <TabsTrigger value="schedule-c">Schedule C</TabsTrigger>
-            <TabsTrigger value="monthly">Monthly</TabsTrigger>
-            <TabsTrigger value="export">Export</TabsTrigger>
+            <TabsTrigger value="summary">{t('reports.summary')}</TabsTrigger>
+            <TabsTrigger value="schedule-c">{t('reports.scheduleC')}</TabsTrigger>
+            <TabsTrigger value="monthly">{t('reports.monthly')}</TabsTrigger>
+            <TabsTrigger value="export">{t('reports.export')}</TabsTrigger>
           </TabsList>
 
           {/* Summary Tab */}
@@ -176,7 +213,7 @@ function ReportsPage() {
             <div className="grid gap-4 md:grid-cols-3">
               <Card>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-lg text-green-600">Gross Income</CardTitle>
+                  <CardTitle className="text-lg text-green-600">{t('reports.grossIncome')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-3xl font-bold">{formatCurrency(totalIncome)}</p>
@@ -184,7 +221,7 @@ function ReportsPage() {
               </Card>
               <Card>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-lg text-red-600">Total Expenses</CardTitle>
+                  <CardTitle className="text-lg text-red-600">{t('reports.totalExpenses')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className="text-3xl font-bold">{formatCurrency(totalExpenses)}</p>
@@ -192,7 +229,7 @@ function ReportsPage() {
               </Card>
               <Card>
                 <CardHeader className="pb-2">
-                  <CardTitle className="text-lg">Net Profit</CardTitle>
+                  <CardTitle className="text-lg">{t('reports.netProfit')}</CardTitle>
                 </CardHeader>
                 <CardContent>
                   <p className={`text-3xl font-bold ${netProfit >= 0 ? 'text-green-600' : 'text-red-600'}`}>
@@ -205,39 +242,38 @@ function ReportsPage() {
             {/* Self-Employment Tax Estimate */}
             <Card>
               <CardHeader>
-                <CardTitle>Self-Employment Tax Estimate</CardTitle>
+                <CardTitle>{t('reports.selfEmploymentTaxEstimate')}</CardTitle>
                 <CardDescription>
-                  Estimated SE tax (15.3%) on 92.35% of net profit
+                  {t('reports.seTaxDescription')}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
                   <div>
-                    <p className="text-sm text-muted-foreground">Net Profit</p>
+                    <p className="text-sm text-muted-foreground">{t('reports.netProfit')}</p>
                     <p className="text-xl font-semibold">{formatCurrency(netProfit)}</p>
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Est. SE Tax (Annual)</p>
+                    <p className="text-sm text-muted-foreground">{t('reports.estSeTaxAnnual')}</p>
                     <p className="text-xl font-semibold text-orange-600">
                       {formatCurrency(selfEmploymentTax)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Deductible Half</p>
+                    <p className="text-sm text-muted-foreground">{t('reports.deductibleHalf')}</p>
                     <p className="text-xl font-semibold text-green-600">
                       {formatCurrency(deductibleHalfSE)}
                     </p>
                   </div>
                   <div>
-                    <p className="text-sm text-muted-foreground">Est. Quarterly Payment</p>
+                    <p className="text-sm text-muted-foreground">{t('reports.estQuarterlyPayment')}</p>
                     <p className="text-xl font-semibold text-blue-600">
                       {formatCurrency(quarterlyPayment)}
                     </p>
                   </div>
                 </div>
                 <p className="mt-4 text-xs text-muted-foreground">
-                  * These are estimates only. Consult a tax professional for accurate calculations.
-                  Quarterly payments are due April 15, June 15, September 15, and January 15.
+                  {t('reports.taxEstimateDisclaimer')}
                 </p>
               </CardContent>
             </Card>
@@ -245,33 +281,33 @@ function ReportsPage() {
             {/* Taxable Income Summary */}
             <Card>
               <CardHeader>
-                <CardTitle>Adjusted Taxable Income</CardTitle>
+                <CardTitle>{t('reports.adjustedTaxableIncome')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableBody>
                     <TableRow>
-                      <TableCell>Gross Income (Schedule C, Line 1)</TableCell>
+                      <TableCell>{t('reports.grossIncomeScheduleC')}</TableCell>
                       <TableCell className="text-right">{formatCurrency(totalIncome)}</TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell>Total Expenses (Schedule C, Line 28)</TableCell>
+                      <TableCell>{t('reports.totalExpensesScheduleC')}</TableCell>
                       <TableCell className="text-right text-red-600">
                         ({formatCurrency(totalExpenses)})
                       </TableCell>
                     </TableRow>
                     <TableRow className="font-semibold">
-                      <TableCell>Net Profit (Schedule C, Line 31)</TableCell>
+                      <TableCell>{t('reports.netProfitScheduleC')}</TableCell>
                       <TableCell className="text-right">{formatCurrency(netProfit)}</TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell>Deductible Self-Employment Tax</TableCell>
+                      <TableCell>{t('reports.deductibleSelfEmploymentTax')}</TableCell>
                       <TableCell className="text-right text-green-600">
                         ({formatCurrency(deductibleHalfSE)})
                       </TableCell>
                     </TableRow>
                     <TableRow className="text-lg font-bold">
-                      <TableCell>Taxable Self-Employment Income</TableCell>
+                      <TableCell>{t('reports.taxableSelfEmploymentIncome')}</TableCell>
                       <TableCell className="text-right">{formatCurrency(taxableIncome)}</TableCell>
                     </TableRow>
                   </TableBody>
@@ -284,26 +320,26 @@ function ReportsPage() {
           <TabsContent value="schedule-c" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Schedule C - Expenses by Category</CardTitle>
+                <CardTitle>{t('reports.scheduleCExpensesByCategory')}</CardTitle>
                 <CardDescription>
-                  Deductible expenses organized by Schedule C line items
+                  {t('reports.scheduleCExpensesDescription')}
                 </CardDescription>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Category</TableHead>
-                      <TableHead className="text-right">Amount</TableHead>
+                      <TableHead>{t('expenses.category')}</TableHead>
+                      <TableHead className="text-right">{t('common.amount')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
-                    {Object.entries(EXPENSE_CATEGORIES).map(([key, label]) => {
+                    {Object.entries(EXPENSE_CATEGORIES).map(([key]) => {
                       const amount = expensesByCategory[key as ExpenseCategory] || 0
                       if (amount === 0) return null
                       return (
                         <TableRow key={key}>
-                          <TableCell>{label}</TableCell>
+                          <TableCell>{t(CATEGORY_TRANSLATION_KEYS[key as ExpenseCategory])}</TableCell>
                           <TableCell className="text-right font-medium">
                             {formatCurrency(amount)}
                           </TableCell>
@@ -311,7 +347,7 @@ function ReportsPage() {
                       )
                     })}
                     <TableRow className="font-bold border-t-2">
-                      <TableCell>Total Deductible Expenses</TableCell>
+                      <TableCell>{t('reports.totalDeductibleExpenses')}</TableCell>
                       <TableCell className="text-right">
                         {formatCurrency(
                           Object.values(expensesByCategory).reduce((a, b) => a + b, 0)
@@ -328,16 +364,16 @@ function ReportsPage() {
           <TabsContent value="monthly" className="space-y-6">
             <Card>
               <CardHeader>
-                <CardTitle>Monthly Breakdown</CardTitle>
+                <CardTitle>{t('reports.monthlyBreakdown')}</CardTitle>
               </CardHeader>
               <CardContent>
                 <Table>
                   <TableHeader>
                     <TableRow>
-                      <TableHead>Month</TableHead>
-                      <TableHead className="text-right">Income</TableHead>
-                      <TableHead className="text-right">Expenses</TableHead>
-                      <TableHead className="text-right">Net</TableHead>
+                      <TableHead>{t('reports.month')}</TableHead>
+                      <TableHead className="text-right">{t('nav.income')}</TableHead>
+                      <TableHead className="text-right">{t('nav.expenses')}</TableHead>
+                      <TableHead className="text-right">{t('reports.net')}</TableHead>
                     </TableRow>
                   </TableHeader>
                   <TableBody>
@@ -361,7 +397,7 @@ function ReportsPage() {
                       )
                     })}
                     <TableRow className="font-bold border-t-2">
-                      <TableCell>Year Total</TableCell>
+                      <TableCell>{t('reports.yearTotal')}</TableCell>
                       <TableCell className="text-right text-green-600">
                         {formatCurrency(totalIncome)}
                       </TableCell>
@@ -385,16 +421,16 @@ function ReportsPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <FileText className="h-5 w-5" />
-                    Income Report
+                    {t('reports.incomeReport')}
                   </CardTitle>
                   <CardDescription>
-                    Export all income records for {year}
+                    {t('reports.exportIncomeDescription', { year })}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Button onClick={() => exportToCSV('income')} className="w-full">
                     <Download className="mr-2 h-4 w-4" />
-                    Download CSV
+                    {t('common.downloadCsv')}
                   </Button>
                 </CardContent>
               </Card>
@@ -403,16 +439,16 @@ function ReportsPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <FileText className="h-5 w-5" />
-                    Expenses Report
+                    {t('reports.expensesReport')}
                   </CardTitle>
                   <CardDescription>
-                    Export all expense records for {year}
+                    {t('reports.exportExpensesDescription', { year })}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Button onClick={() => exportToCSV('expenses')} className="w-full">
                     <Download className="mr-2 h-4 w-4" />
-                    Download CSV
+                    {t('common.downloadCsv')}
                   </Button>
                 </CardContent>
               </Card>
@@ -421,16 +457,16 @@ function ReportsPage() {
                 <CardHeader>
                   <CardTitle className="flex items-center gap-2">
                     <FileText className="h-5 w-5" />
-                    Tax Summary
+                    {t('reports.taxSummary')}
                   </CardTitle>
                   <CardDescription>
-                    Export Schedule C summary for {year}
+                    {t('reports.exportSummaryDescription', { year })}
                   </CardDescription>
                 </CardHeader>
                 <CardContent>
                   <Button onClick={() => exportToCSV('summary')} className="w-full">
                     <Download className="mr-2 h-4 w-4" />
-                    Download CSV
+                    {t('common.downloadCsv')}
                   </Button>
                 </CardContent>
               </Card>
@@ -438,26 +474,26 @@ function ReportsPage() {
 
             <Card>
               <CardHeader>
-                <CardTitle>Tax Filing Tips</CardTitle>
+                <CardTitle>{t('reports.taxFilingTips')}</CardTitle>
               </CardHeader>
               <CardContent className="space-y-4 text-sm">
                 <div>
-                  <p className="font-medium">Important Dates for {year}:</p>
+                  <p className="font-medium">{t('reports.importantDates', { year })}</p>
                   <ul className="ml-4 mt-1 list-disc text-muted-foreground">
-                    <li>Q1 Estimated Tax Due: April 15, {year}</li>
-                    <li>Q2 Estimated Tax Due: June 15, {year}</li>
-                    <li>Q3 Estimated Tax Due: September 15, {year}</li>
-                    <li>Q4 Estimated Tax Due: January 15, {year + 1}</li>
-                    <li>Tax Return Due: April 15, {year + 1}</li>
+                    <li>{t('reports.q1DueDate', { year })}</li>
+                    <li>{t('reports.q2DueDate', { year })}</li>
+                    <li>{t('reports.q3DueDate', { year })}</li>
+                    <li>{t('reports.q4DueDate', { nextYear: year + 1 })}</li>
+                    <li>{t('reports.taxReturnDue', { nextYear: year + 1 })}</li>
                   </ul>
                 </div>
                 <div>
-                  <p className="font-medium">Records to Keep:</p>
+                  <p className="font-medium">{t('reports.recordsToKeep')}</p>
                   <ul className="ml-4 mt-1 list-disc text-muted-foreground">
-                    <li>All receipts for business expenses</li>
-                    <li>Bank and credit card statements</li>
-                    <li>Invoices sent to clients</li>
-                    <li>Records of payments received</li>
+                    <li>{t('reports.recordsItem1')}</li>
+                    <li>{t('reports.recordsItem2')}</li>
+                    <li>{t('reports.recordsItem3')}</li>
+                    <li>{t('reports.recordsItem4')}</li>
                   </ul>
                 </div>
               </CardContent>

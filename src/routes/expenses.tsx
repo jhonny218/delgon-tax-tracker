@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Plus, Pencil, Trash2 } from 'lucide-react'
 import {
   Button,
@@ -36,7 +37,31 @@ export const Route = createFileRoute('/expenses')({
   component: ExpensesPage,
 })
 
+const CATEGORY_TRANSLATION_KEYS: Record<ExpenseCategory, string> = {
+  advertising: 'expenses.categories.advertising',
+  car_and_truck: 'expenses.categories.car_and_truck',
+  commissions_and_fees: 'expenses.categories.commissions_and_fees',
+  legal_and_professional: 'expenses.categories.legal_and_professional',
+  office_expense: 'expenses.categories.office_expense',
+  rent_vehicles: 'expenses.categories.rent_vehicles',
+  repairs_and_maintenance: 'expenses.categories.repairs_and_maintenance',
+  supplies: 'expenses.categories.supplies',
+  taxes_and_licenses: 'expenses.categories.taxes_and_licenses',
+  travel: 'expenses.categories.travel',
+  meals: 'expenses.categories.meals',
+  utilities: 'expenses.categories.utilities',
+  other_expenses: 'expenses.categories.other_expenses',
+  cleaning_supplies: 'expenses.categories.cleaning_supplies',
+  equipment: 'expenses.categories.equipment',
+  uniforms: 'expenses.categories.uniforms',
+  phone: 'expenses.categories.phone',
+  software: 'expenses.categories.software',
+  training: 'expenses.categories.training',
+  bank_fees: 'expenses.categories.bank_fees',
+}
+
 function ExpensesPage() {
+  const { t } = useTranslation()
   const currentYear = new Date().getFullYear()
   const [year, setYear] = useState(currentYear)
   const { data: expenseData, loading, refetch } = useExpenses(year)
@@ -122,7 +147,7 @@ function ExpensesPage() {
   }
 
   const handleDelete = async (id: string) => {
-    if (confirm('Are you sure you want to delete this expense?')) {
+    if (confirm(t('expenses.confirmDeleteExpense'))) {
       await deleteExpense(id)
       refetch()
     }
@@ -135,8 +160,8 @@ function ExpensesPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1>Expenses</h1>
-          <p className="text-muted-foreground">Track your business expenses for Schedule C</p>
+          <h1>{t('expenses.title')}</h1>
+          <p className="text-muted-foreground">{t('expenses.subtitle')}</p>
         </div>
         <div className="flex gap-2">
           <Select value={year.toString()} onValueChange={(v) => setYear(Number(v))}>
@@ -153,7 +178,7 @@ function ExpensesPage() {
           </Select>
           <Button onClick={() => handleOpenDialog()}>
             <Plus className="mr-2 h-4 w-4" />
-            Add Expense
+            {t('expenses.addExpense')}
           </Button>
         </div>
       </div>
@@ -162,21 +187,21 @@ function ExpensesPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg">Total Expenses</CardTitle>
+            <CardTitle className="text-lg">{t('expenses.totalExpenses')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold text-red-600">
               {formatCurrency(totalExpenses)}
             </p>
             <p className="text-sm text-muted-foreground">
-              {expenseData.length} expenses in {year}
+              {t('common.expensesIn', { count: expenseData.length, year })}
             </p>
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg">Top Categories</CardTitle>
+            <CardTitle className="text-lg">{t('expenses.topCategories')}</CardTitle>
           </CardHeader>
           <CardContent>
             <div className="space-y-2">
@@ -185,12 +210,12 @@ function ExpensesPage() {
                 .slice(0, 3)
                 .map(([category, amount]) => (
                   <div key={category} className="flex justify-between text-sm">
-                    <span>{EXPENSE_CATEGORIES[category as ExpenseCategory]}</span>
+                    <span>{t(CATEGORY_TRANSLATION_KEYS[category as ExpenseCategory])}</span>
                     <span className="font-medium">{formatCurrency(amount)}</span>
                   </div>
                 ))}
               {Object.keys(expensesByCategory).length === 0 && (
-                <p className="text-sm text-muted-foreground">No expenses yet</p>
+                <p className="text-sm text-muted-foreground">{t('expenses.noExpensesYet')}</p>
               )}
             </div>
           </CardContent>
@@ -201,22 +226,22 @@ function ExpensesPage() {
       <Card>
         <CardContent className="p-0">
           {loading ? (
-            <div className="p-6 text-center text-muted-foreground">Loading...</div>
+            <div className="p-6 text-center text-muted-foreground">{t('common.loading')}</div>
           ) : expenseData.length === 0 ? (
             <div className="p-6 text-center text-muted-foreground">
-              No expenses for {year}. Click "Add Expense" to get started.
+              {t('expenses.noExpenseRecords', { year })}
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Category</TableHead>
-                  <TableHead>Vendor</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead>Deductible</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead className="w-24">Actions</TableHead>
+                  <TableHead>{t('common.date')}</TableHead>
+                  <TableHead>{t('expenses.category')}</TableHead>
+                  <TableHead>{t('expenses.vendor')}</TableHead>
+                  <TableHead>{t('common.description')}</TableHead>
+                  <TableHead>{t('expenses.deductible')}</TableHead>
+                  <TableHead className="text-right">{t('common.amount')}</TableHead>
+                  <TableHead className="w-24">{t('common.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -225,7 +250,7 @@ function ExpensesPage() {
                     <TableCell>{formatDate(expense.date)}</TableCell>
                     <TableCell>
                       <Badge variant="secondary">
-                        {EXPENSE_CATEGORIES[expense.category]}
+                        {t(CATEGORY_TRANSLATION_KEYS[expense.category])}
                       </Badge>
                     </TableCell>
                     <TableCell className="font-medium">
@@ -236,9 +261,9 @@ function ExpensesPage() {
                     </TableCell>
                     <TableCell>
                       {expense.is_deductible ? (
-                        <Badge variant="success">Yes</Badge>
+                        <Badge variant="success">{t('common.yes')}</Badge>
                       ) : (
-                        <Badge variant="outline">No</Badge>
+                        <Badge variant="outline">{t('common.no')}</Badge>
                       )}
                     </TableCell>
                     <TableCell className="text-right font-semibold text-red-600">
@@ -275,13 +300,13 @@ function ExpensesPage() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {editingExpense ? 'Edit Expense' : 'Add Expense'}
+              {editingExpense ? t('expenses.editExpense') : t('expenses.addExpense')}
             </DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="date">Date</Label>
+                <Label htmlFor="date">{t('common.date')}</Label>
                 <Input
                   id="date"
                   type="date"
@@ -293,7 +318,7 @@ function ExpensesPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="amount">Amount</Label>
+                <Label htmlFor="amount">{t('common.amount')}</Label>
                 <Input
                   id="amount"
                   type="number"
@@ -309,7 +334,7 @@ function ExpensesPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="category">Category (Schedule C)</Label>
+              <Label htmlFor="category">{t('expenses.categoryScheduleC')}</Label>
               <Select
                 value={formData.category}
                 onValueChange={(v) =>
@@ -320,9 +345,9 @@ function ExpensesPage() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {categoryEntries.map(([key, label]) => (
+                  {categoryEntries.map(([key]) => (
                     <SelectItem key={key} value={key}>
-                      {label}
+                      {t(CATEGORY_TRANSLATION_KEYS[key])}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -330,26 +355,26 @@ function ExpensesPage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="vendor">Vendor/Store</Label>
+              <Label htmlFor="vendor">{t('expenses.vendorStore')}</Label>
               <Input
                 id="vendor"
                 value={formData.vendor ?? ''}
                 onChange={(e) =>
                   setFormData({ ...formData, vendor: e.target.value })
                 }
-                placeholder="Where you made the purchase"
+                placeholder={t('expenses.wherePurchased')}
               />
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">{t('common.description')}</Label>
               <Textarea
                 id="description"
                 value={formData.description ?? ''}
                 onChange={(e) =>
                   setFormData({ ...formData, description: e.target.value })
                 }
-                placeholder="What did you purchase?"
+                placeholder={t('expenses.whatPurchased')}
                 rows={2}
               />
             </div>
@@ -365,16 +390,16 @@ function ExpensesPage() {
                 className="h-4 w-4 rounded border-gray-300"
               />
               <Label htmlFor="is_deductible" className="font-normal">
-                Tax deductible expense
+                {t('expenses.taxDeductibleExpense')}
               </Label>
             </div>
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={handleCloseDialog}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button type="submit" disabled={mutating}>
-                {mutating ? 'Saving...' : editingExpense ? 'Update' : 'Add'}
+                {mutating ? t('common.saving') : editingExpense ? t('common.update') : t('common.add')}
               </Button>
             </DialogFooter>
           </form>

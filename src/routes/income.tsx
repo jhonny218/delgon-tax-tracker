@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Plus, Pencil, Trash2 } from 'lucide-react'
 import {
   Button,
@@ -35,9 +36,21 @@ export const Route = createFileRoute('/income')({
   component: IncomePage,
 })
 
-const PAYMENT_METHODS = ['Cash', 'Check', 'Venmo', 'Zelle', 'PayPal', 'Credit Card', 'Bank Transfer', 'Other']
+const PAYMENT_METHODS = ['Cash', 'Check', 'Venmo', 'Zelle', 'PayPal', 'Credit Card', 'Bank Transfer', 'Other'] as const
+
+const PAYMENT_METHOD_KEYS: Record<typeof PAYMENT_METHODS[number], string> = {
+  'Cash': 'income.paymentMethods.cash',
+  'Check': 'income.paymentMethods.check',
+  'Venmo': 'income.paymentMethods.venmo',
+  'Zelle': 'income.paymentMethods.zelle',
+  'PayPal': 'income.paymentMethods.paypal',
+  'Credit Card': 'income.paymentMethods.creditCard',
+  'Bank Transfer': 'income.paymentMethods.bankTransfer',
+  'Other': 'income.paymentMethods.other',
+}
 
 function IncomePage() {
+  const { t } = useTranslation()
   const currentYear = new Date().getFullYear()
   const [year, setYear] = useState(currentYear)
   const { data: incomeData, loading, refetch } = useIncome(year)
@@ -112,7 +125,7 @@ function IncomePage() {
   }
 
   const handleDelete = async (id: string) => {
-    if (confirm('Are you sure you want to delete this income record?')) {
+    if (confirm(t('income.confirmDeleteIncome'))) {
       await deleteIncome(id)
       refetch()
     }
@@ -135,8 +148,8 @@ function IncomePage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1>Income</h1>
-          <p className="text-muted-foreground">Track your business income</p>
+          <h1>{t('income.title')}</h1>
+          <p className="text-muted-foreground">{t('income.subtitle')}</p>
         </div>
         <div className="flex gap-2">
           <Select value={year.toString()} onValueChange={(v) => setYear(Number(v))}>
@@ -153,7 +166,7 @@ function IncomePage() {
           </Select>
           <Button onClick={() => handleOpenDialog()}>
             <Plus className="mr-2 h-4 w-4" />
-            Add Income
+            {t('income.addIncome')}
           </Button>
         </div>
       </div>
@@ -161,14 +174,14 @@ function IncomePage() {
       {/* Summary Card */}
       <Card>
         <CardHeader className="pb-2">
-          <CardTitle className="text-lg">Year Total</CardTitle>
+          <CardTitle className="text-lg">{t('income.yearTotal')}</CardTitle>
         </CardHeader>
         <CardContent>
           <p className="text-3xl font-bold text-green-600">
             {formatCurrency(totalIncome)}
           </p>
           <p className="text-sm text-muted-foreground">
-            {incomeData.length} transactions in {year}
+            {t('common.transactionsIn', { count: incomeData.length, year })}
           </p>
         </CardContent>
       </Card>
@@ -177,21 +190,21 @@ function IncomePage() {
       <Card>
         <CardContent className="p-0">
           {loading ? (
-            <div className="p-6 text-center text-muted-foreground">Loading...</div>
+            <div className="p-6 text-center text-muted-foreground">{t('common.loading')}</div>
           ) : incomeData.length === 0 ? (
             <div className="p-6 text-center text-muted-foreground">
-              No income records for {year}. Click "Add Income" to get started.
+              {t('income.noIncomeRecords', { year })}
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Client</TableHead>
-                  <TableHead>Description</TableHead>
-                  <TableHead>Payment Method</TableHead>
-                  <TableHead className="text-right">Amount</TableHead>
-                  <TableHead className="w-24">Actions</TableHead>
+                  <TableHead>{t('common.date')}</TableHead>
+                  <TableHead>{t('income.client')}</TableHead>
+                  <TableHead>{t('common.description')}</TableHead>
+                  <TableHead>{t('income.paymentMethod')}</TableHead>
+                  <TableHead className="text-right">{t('common.amount')}</TableHead>
+                  <TableHead className="w-24">{t('common.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -202,7 +215,11 @@ function IncomePage() {
                     <TableCell className="text-muted-foreground">
                       {income.description || '-'}
                     </TableCell>
-                    <TableCell>{income.payment_method || '-'}</TableCell>
+                    <TableCell>
+                      {income.payment_method
+                        ? t(PAYMENT_METHOD_KEYS[income.payment_method as typeof PAYMENT_METHODS[number]] || income.payment_method)
+                        : '-'}
+                    </TableCell>
                     <TableCell className="text-right font-semibold text-green-600">
                       {formatCurrency(income.amount)}
                     </TableCell>
@@ -237,19 +254,19 @@ function IncomePage() {
         <DialogContent className="max-w-md">
           <DialogHeader>
             <DialogTitle>
-              {editingIncome ? 'Edit Income' : 'Add Income'}
+              {editingIncome ? t('income.editIncome') : t('income.addIncome')}
             </DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <Label htmlFor="client">Client</Label>
+              <Label htmlFor="client">{t('income.client')}</Label>
               {clients.length > 0 ? (
                 <Select
                   value={formData.client_id || ''}
                   onValueChange={handleClientSelect}
                 >
                   <SelectTrigger>
-                    <SelectValue placeholder="Select a client or type below" />
+                    <SelectValue placeholder={t('income.selectClient')} />
                   </SelectTrigger>
                   <SelectContent>
                     {clients.map((client) => (
@@ -266,14 +283,14 @@ function IncomePage() {
                 onChange={(e) =>
                   setFormData({ ...formData, client_name: e.target.value })
                 }
-                placeholder="Client name"
+                placeholder={t('income.clientName')}
                 required
               />
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label htmlFor="date">Date</Label>
+                <Label htmlFor="date">{t('common.date')}</Label>
                 <Input
                   id="date"
                   type="date"
@@ -285,7 +302,7 @@ function IncomePage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="amount">Amount</Label>
+                <Label htmlFor="amount">{t('common.amount')}</Label>
                 <Input
                   id="amount"
                   type="number"
@@ -301,7 +318,7 @@ function IncomePage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="payment_method">Payment Method</Label>
+              <Label htmlFor="payment_method">{t('income.paymentMethod')}</Label>
               <Select
                 value={formData.payment_method ?? undefined}
                 onValueChange={(v) =>
@@ -314,7 +331,7 @@ function IncomePage() {
                 <SelectContent>
                   {PAYMENT_METHODS.map((method) => (
                     <SelectItem key={method} value={method}>
-                      {method}
+                      {t(PAYMENT_METHOD_KEYS[method])}
                     </SelectItem>
                   ))}
                 </SelectContent>
@@ -322,24 +339,24 @@ function IncomePage() {
             </div>
 
             <div className="space-y-2">
-              <Label htmlFor="description">Description</Label>
+              <Label htmlFor="description">{t('common.description')}</Label>
               <Textarea
                 id="description"
                 value={formData.description ?? ''}
                 onChange={(e) =>
                   setFormData({ ...formData, description: e.target.value })
                 }
-                placeholder="Service details, notes, etc."
+                placeholder={t('income.serviceDetails')}
                 rows={3}
               />
             </div>
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={handleCloseDialog}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button type="submit" disabled={mutating}>
-                {mutating ? 'Saving...' : editingIncome ? 'Update' : 'Add'}
+                {mutating ? t('common.saving') : editingIncome ? t('common.update') : t('common.add')}
               </Button>
             </DialogFooter>
           </form>

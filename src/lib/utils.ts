@@ -1,19 +1,30 @@
 import { clsx, type ClassValue } from 'clsx'
 import { twMerge } from 'tailwind-merge'
+import i18n from '@/i18n'
 
 export function cn(...inputs: ClassValue[]) {
   return twMerge(clsx(inputs))
 }
 
-export function formatCurrency(amount: number): string {
-  return new Intl.NumberFormat('en-US', {
+export function formatCurrency(amount: number, locale?: string): string {
+  const currentLocale = locale || i18n.language || 'en'
+  const localeMap: Record<string, string> = {
+    en: 'en-US',
+    es: 'es-US',
+  }
+  return new Intl.NumberFormat(localeMap[currentLocale] || 'en-US', {
     style: 'currency',
     currency: 'USD',
   }).format(amount)
 }
 
-export function formatDate(date: string | Date): string {
-  return new Date(date).toLocaleDateString('en-US', {
+export function formatDate(date: string | Date, locale?: string): string {
+  const currentLocale = locale || i18n.language || 'en'
+  const localeMap: Record<string, string> = {
+    en: 'en-US',
+    es: 'es-ES',
+  }
+  return new Date(date).toLocaleDateString(localeMap[currentLocale] || 'en-US', {
     year: 'numeric',
     month: 'short',
     day: 'numeric',

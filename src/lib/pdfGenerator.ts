@@ -26,7 +26,7 @@ export function generateInvoicePDF(invoice: Invoice): void {
   doc.setFontSize(24)
   doc.setTextColor(...primaryColor)
   doc.setFont('helvetica', 'bold')
-  doc.text('Delgon Services', margin, 25)
+  doc.text('Delgon Services LLC', margin, 25)
 
   doc.setFontSize(10)
   doc.setFont('helvetica', 'normal')
@@ -207,13 +207,10 @@ export function generateInvoicePDF(invoice: Invoice): void {
 
   doc.setFontSize(8)
   doc.setTextColor(...secondaryColor)
-  doc.text('Thank you for your business!', pageWidth / 2, footerY, { align: 'center' })
-  doc.text(
-    'Please make payment by the due date.',
-    pageWidth / 2,
-    footerY + 5,
-    { align: 'center' }
-  )
+  doc.text('Thank you for your business!', pageWidth / 2, footerY - 5, { align: 'center' })
+  doc.text('Make all checks payable to Delgon Service, LLC', pageWidth / 2, footerY, { align: 'center' })
+  doc.text('If you have any questions concerning this invoice,', pageWidth / 2, footerY + 5, { align: 'center' })
+  doc.text('contact Clara Delgado at 561-281-1730', pageWidth / 2, footerY + 10, { align: 'center' })
 
   // Save the PDF
   doc.save(`${invoice.invoice_number}.pdf`)

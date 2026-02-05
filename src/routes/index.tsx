@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   DollarSign,
   TrendingUp,
@@ -16,6 +17,7 @@ export const Route = createFileRoute('/')({
 })
 
 function Dashboard() {
+  const { t } = useTranslation()
   const currentYear = new Date().getFullYear()
   const [year] = useState(currentYear)
   const { stats, loading: statsLoading } = useDashboardStats(year)
@@ -26,35 +28,35 @@ function Dashboard() {
 
   const statCards = [
     {
-      title: 'Total Income',
+      title: t('dashboard.totalIncome'),
       value: formatCurrency(stats.totalIncome),
       icon: DollarSign,
       color: 'text-green-600',
       bgColor: 'bg-green-50',
     },
     {
-      title: 'Total Expenses',
+      title: t('dashboard.totalExpenses'),
       value: formatCurrency(stats.totalExpenses),
       icon: TrendingDown,
       color: 'text-red-600',
       bgColor: 'bg-red-50',
     },
     {
-      title: 'Net Profit',
+      title: t('dashboard.netProfit'),
       value: formatCurrency(stats.netProfit),
       icon: TrendingUp,
       color: stats.netProfit >= 0 ? 'text-green-600' : 'text-red-600',
       bgColor: stats.netProfit >= 0 ? 'bg-green-50' : 'bg-red-50',
     },
     {
-      title: 'Pending Invoices',
+      title: t('dashboard.pendingInvoices'),
       value: stats.invoicesPending.toString(),
       icon: FileText,
       color: 'text-blue-600',
       bgColor: 'bg-blue-50',
     },
     {
-      title: 'Overdue Invoices',
+      title: t('dashboard.overdueInvoices'),
       value: stats.invoicesOverdue.toString(),
       icon: AlertCircle,
       color: 'text-orange-600',
@@ -65,9 +67,9 @@ function Dashboard() {
   return (
     <div className="space-y-6">
       <div>
-        <h1>Dashboard</h1>
+        <h1>{t('dashboard.title')}</h1>
         <p className="text-muted-foreground">
-          Financial overview for {year}
+          {t('dashboard.financialOverview', { year })}
         </p>
       </div>
 
@@ -97,13 +99,13 @@ function Dashboard() {
         {/* Recent Income */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Recent Income</CardTitle>
+            <CardTitle className="text-lg">{t('dashboard.recentIncome')}</CardTitle>
           </CardHeader>
           <CardContent>
             {isLoading ? (
-              <p className="text-muted-foreground">Loading...</p>
+              <p className="text-muted-foreground">{t('common.loading')}</p>
             ) : recentIncome.length === 0 ? (
-              <p className="text-muted-foreground">No income recorded yet</p>
+              <p className="text-muted-foreground">{t('dashboard.noIncomeRecorded')}</p>
             ) : (
               <div className="space-y-3">
                 {recentIncome.slice(0, 5).map((income) => (
@@ -130,13 +132,13 @@ function Dashboard() {
         {/* Recent Expenses */}
         <Card>
           <CardHeader>
-            <CardTitle className="text-lg">Recent Expenses</CardTitle>
+            <CardTitle className="text-lg">{t('dashboard.recentExpenses')}</CardTitle>
           </CardHeader>
           <CardContent>
             {isLoading ? (
-              <p className="text-muted-foreground">Loading...</p>
+              <p className="text-muted-foreground">{t('common.loading')}</p>
             ) : recentExpenses.length === 0 ? (
-              <p className="text-muted-foreground">No expenses recorded yet</p>
+              <p className="text-muted-foreground">{t('dashboard.noExpensesRecorded')}</p>
             ) : (
               <div className="space-y-3">
                 {recentExpenses.slice(0, 5).map((expense) => (
@@ -146,7 +148,7 @@ function Dashboard() {
                   >
                     <div>
                       <p className="font-medium">
-                        {expense.vendor || expense.description || 'Expense'}
+                        {expense.vendor || expense.description || t('expenses.title')}
                       </p>
                       <p className="text-sm text-muted-foreground">
                         {formatDate(expense.date)}
@@ -166,19 +168,19 @@ function Dashboard() {
       {/* Tax Estimation */}
       <Card>
         <CardHeader>
-          <CardTitle className="text-lg">Estimated Self-Employment Tax</CardTitle>
+          <CardTitle className="text-lg">{t('dashboard.estimatedSelfEmploymentTax')}</CardTitle>
         </CardHeader>
         <CardContent>
           <div className="grid gap-4 md:grid-cols-3">
             <div>
-              <p className="text-sm text-muted-foreground">Net Profit</p>
+              <p className="text-sm text-muted-foreground">{t('dashboard.netProfit')}</p>
               <p className="text-xl font-semibold">
                 {formatCurrency(stats.netProfit)}
               </p>
             </div>
             <div>
               <p className="text-sm text-muted-foreground">
-                Est. Self-Employment Tax (15.3%)
+                {t('dashboard.estSeTax')}
               </p>
               <p className="text-xl font-semibold text-orange-600">
                 {formatCurrency(Math.max(0, stats.netProfit * 0.153))}
@@ -186,7 +188,7 @@ function Dashboard() {
             </div>
             <div>
               <p className="text-sm text-muted-foreground">
-                Est. Quarterly Payment
+                {t('dashboard.estQuarterlyPayment')}
               </p>
               <p className="text-xl font-semibold text-blue-600">
                 {formatCurrency(Math.max(0, (stats.netProfit * 0.153) / 4))}
@@ -194,7 +196,7 @@ function Dashboard() {
             </div>
           </div>
           <p className="mt-4 text-xs text-muted-foreground">
-            * This is a rough estimate. Consult a tax professional for accurate calculations.
+            {t('dashboard.taxDisclaimer')}
           </p>
         </CardContent>
       </Card>

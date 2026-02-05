@@ -1,5 +1,6 @@
 import { createFileRoute } from '@tanstack/react-router'
 import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import { Plus, Pencil, Trash2, Download, Eye } from 'lucide-react'
 import {
   Button,
@@ -45,7 +46,16 @@ const STATUS_COLORS: Record<string, 'default' | 'secondary' | 'success' | 'warni
   cancelled: 'destructive',
 }
 
+const STATUS_TRANSLATION_KEYS: Record<string, string> = {
+  draft: 'invoices.statuses.draft',
+  sent: 'invoices.statuses.sent',
+  paid: 'invoices.statuses.paid',
+  overdue: 'invoices.statuses.overdue',
+  cancelled: 'invoices.statuses.cancelled',
+}
+
 function InvoicesPage() {
+  const { t } = useTranslation()
   const currentYear = new Date().getFullYear()
   const [year, setYear] = useState(currentYear)
   const { data: invoiceData, loading, refetch } = useInvoices(year)
@@ -66,12 +76,12 @@ function InvoicesPage() {
     date: new Date().toISOString().split('T')[0],
     due_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     status: 'draft',
-    subtotal: 0,
+    subtotal: 170,
     tax_rate: 0,
     tax_amount: 0,
-    total: 0,
+    total: 170,
     notes: '',
-    items: [{ description: '', quantity: 1, rate: 0, amount: 0 }],
+    items: [{ description: 'Cleaning Services', quantity: 1, rate: 170, amount: 170 }],
   })
 
   const totalPending = invoiceData
@@ -111,12 +121,12 @@ function InvoicesPage() {
         date: new Date().toISOString().split('T')[0],
         due_date: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
         status: 'draft',
-        subtotal: 0,
+        subtotal: 170,
         tax_rate: 0,
         tax_amount: 0,
-        total: 0,
+        total: 170,
         notes: '',
-        items: [{ description: '', quantity: 1, rate: 0, amount: 0 }],
+        items: [{ description: 'Cleaning Services', quantity: 1, rate: 170, amount: 170 }],
       })
     }
     setIsDialogOpen(true)
@@ -240,7 +250,7 @@ function InvoicesPage() {
   }
 
   const handleDelete = async (id: string) => {
-    if (confirm('Are you sure you want to delete this invoice?')) {
+    if (confirm(t('invoices.confirmDeleteInvoice'))) {
       await deleteInvoice(id)
       refetch()
     }
@@ -261,8 +271,8 @@ function InvoicesPage() {
     <div className="space-y-6">
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h1>Invoices</h1>
-          <p className="text-muted-foreground">Create and manage client invoices</p>
+          <h1>{t('invoices.title')}</h1>
+          <p className="text-muted-foreground">{t('invoices.subtitle')}</p>
         </div>
         <div className="flex gap-2">
           <Select value={year.toString()} onValueChange={(v) => setYear(Number(v))}>
@@ -279,7 +289,7 @@ function InvoicesPage() {
           </Select>
           <Button onClick={() => handleOpenDialog()}>
             <Plus className="mr-2 h-4 w-4" />
-            New Invoice
+            {t('invoices.newInvoice')}
           </Button>
         </div>
       </div>
@@ -288,27 +298,27 @@ function InvoicesPage() {
       <div className="grid gap-4 md:grid-cols-2">
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg">Pending</CardTitle>
+            <CardTitle className="text-lg">{t('invoices.pending')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold text-orange-600">
               {formatCurrency(totalPending)}
             </p>
             <p className="text-sm text-muted-foreground">
-              {invoiceData.filter((i) => i.status === 'sent' || i.status === 'draft').length} invoices
+              {t('common.invoicesCount', { count: invoiceData.filter((i) => i.status === 'sent' || i.status === 'draft').length })}
             </p>
           </CardContent>
         </Card>
         <Card>
           <CardHeader className="pb-2">
-            <CardTitle className="text-lg">Paid</CardTitle>
+            <CardTitle className="text-lg">{t('invoices.paid')}</CardTitle>
           </CardHeader>
           <CardContent>
             <p className="text-3xl font-bold text-green-600">
               {formatCurrency(totalPaid)}
             </p>
             <p className="text-sm text-muted-foreground">
-              {invoiceData.filter((i) => i.status === 'paid').length} invoices
+              {t('common.invoicesCount', { count: invoiceData.filter((i) => i.status === 'paid').length })}
             </p>
           </CardContent>
         </Card>
@@ -318,22 +328,22 @@ function InvoicesPage() {
       <Card>
         <CardContent className="p-0">
           {loading ? (
-            <div className="p-6 text-center text-muted-foreground">Loading...</div>
+            <div className="p-6 text-center text-muted-foreground">{t('common.loading')}</div>
           ) : invoiceData.length === 0 ? (
             <div className="p-6 text-center text-muted-foreground">
-              No invoices for {year}. Click "New Invoice" to create one.
+              {t('invoices.noInvoiceRecords', { year })}
             </div>
           ) : (
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Invoice #</TableHead>
-                  <TableHead>Client</TableHead>
-                  <TableHead>Date</TableHead>
-                  <TableHead>Due Date</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead className="text-right">Total</TableHead>
-                  <TableHead className="w-32">Actions</TableHead>
+                  <TableHead>{t('invoices.invoiceNumber')}</TableHead>
+                  <TableHead>{t('income.client')}</TableHead>
+                  <TableHead>{t('common.date')}</TableHead>
+                  <TableHead>{t('invoices.dueDate')}</TableHead>
+                  <TableHead>{t('common.status')}</TableHead>
+                  <TableHead className="text-right">{t('common.total')}</TableHead>
+                  <TableHead className="w-32">{t('common.actions')}</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
@@ -350,15 +360,15 @@ function InvoicesPage() {
                       >
                         <SelectTrigger className="h-7 w-28">
                           <Badge variant={STATUS_COLORS[invoice.status]}>
-                            {invoice.status.charAt(0).toUpperCase() + invoice.status.slice(1)}
+                            {t(STATUS_TRANSLATION_KEYS[invoice.status])}
                           </Badge>
                         </SelectTrigger>
                         <SelectContent>
-                          <SelectItem value="draft">Draft</SelectItem>
-                          <SelectItem value="sent">Sent</SelectItem>
-                          <SelectItem value="paid">Paid</SelectItem>
-                          <SelectItem value="overdue">Overdue</SelectItem>
-                          <SelectItem value="cancelled">Cancelled</SelectItem>
+                          <SelectItem value="draft">{t('invoices.statuses.draft')}</SelectItem>
+                          <SelectItem value="sent">{t('invoices.statuses.sent')}</SelectItem>
+                          <SelectItem value="paid">{t('invoices.statuses.paid')}</SelectItem>
+                          <SelectItem value="overdue">{t('invoices.statuses.overdue')}</SelectItem>
+                          <SelectItem value="cancelled">{t('invoices.statuses.cancelled')}</SelectItem>
                         </SelectContent>
                       </Select>
                     </TableCell>
@@ -371,7 +381,7 @@ function InvoicesPage() {
                           variant="ghost"
                           size="icon"
                           onClick={() => handlePreview(invoice)}
-                          title="Preview"
+                          title={t('common.preview')}
                         >
                           <Eye className="h-4 w-4" />
                         </Button>
@@ -379,7 +389,7 @@ function InvoicesPage() {
                           variant="ghost"
                           size="icon"
                           onClick={() => handleDownloadPDF(invoice)}
-                          title="Download PDF"
+                          title={t('common.downloadPdf')}
                         >
                           <Download className="h-4 w-4" />
                         </Button>
@@ -387,7 +397,7 @@ function InvoicesPage() {
                           variant="ghost"
                           size="icon"
                           onClick={() => handleOpenDialog(invoice)}
-                          title="Edit"
+                          title={t('common.edit')}
                         >
                           <Pencil className="h-4 w-4" />
                         </Button>
@@ -395,7 +405,7 @@ function InvoicesPage() {
                           variant="ghost"
                           size="icon"
                           onClick={() => handleDelete(invoice.id)}
-                          title="Delete"
+                          title={t('common.delete')}
                         >
                           <Trash2 className="h-4 w-4 text-destructive" />
                         </Button>
@@ -414,13 +424,13 @@ function InvoicesPage() {
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto">
           <DialogHeader>
             <DialogTitle>
-              {editingInvoice ? 'Edit Invoice' : 'Create Invoice'}
+              {editingInvoice ? t('invoices.editInvoice') : t('invoices.createInvoice')}
             </DialogTitle>
           </DialogHeader>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Invoice Number</Label>
+                <Label>{t('invoices.invoiceNumber')}</Label>
                 <Input
                   value={formData.invoice_number}
                   onChange={(e) => setFormData({ ...formData, invoice_number: e.target.value })}
@@ -428,7 +438,7 @@ function InvoicesPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Status</Label>
+                <Label>{t('common.status')}</Label>
                 <Select
                   value={formData.status}
                   onValueChange={(v) => setFormData({ ...formData, status: v as Invoice['status'] })}
@@ -437,43 +447,35 @@ function InvoicesPage() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="draft">Draft</SelectItem>
-                    <SelectItem value="sent">Sent</SelectItem>
-                    <SelectItem value="paid">Paid</SelectItem>
-                    <SelectItem value="overdue">Overdue</SelectItem>
-                    <SelectItem value="cancelled">Cancelled</SelectItem>
+                    <SelectItem value="draft">{t('invoices.statuses.draft')}</SelectItem>
+                    <SelectItem value="sent">{t('invoices.statuses.sent')}</SelectItem>
+                    <SelectItem value="paid">{t('invoices.statuses.paid')}</SelectItem>
+                    <SelectItem value="overdue">{t('invoices.statuses.overdue')}</SelectItem>
+                    <SelectItem value="cancelled">{t('invoices.statuses.cancelled')}</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label>Client</Label>
-              {clients.length > 0 && (
-                <Select value={formData.client_id || ''} onValueChange={handleClientSelect}>
-                  <SelectTrigger>
-                    <SelectValue placeholder="Select a client" />
-                  </SelectTrigger>
-                  <SelectContent>
-                    {clients.map((client) => (
-                      <SelectItem key={client.id} value={client.id}>
-                        {client.name}
-                      </SelectItem>
-                    ))}
-                  </SelectContent>
-                </Select>
-              )}
-              <Input
-                value={formData.client_name}
-                onChange={(e) => setFormData({ ...formData, client_name: e.target.value })}
-                placeholder="Client name"
-                required
-              />
+              <Label>{t('income.client')}</Label>
+              <Select value={formData.client_id || ''} onValueChange={handleClientSelect}>
+                <SelectTrigger>
+                  <SelectValue placeholder={t('invoices.selectAClient')} />
+                </SelectTrigger>
+                <SelectContent>
+                  {clients.map((client) => (
+                    <SelectItem key={client.id} value={client.id}>
+                      {client.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Client Email</Label>
+                <Label>{t('invoices.clientEmail')}</Label>
                 <Input
                   type="email"
                   value={formData.client_email ?? ''}
@@ -482,18 +484,18 @@ function InvoicesPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Client Address</Label>
+                <Label>{t('invoices.clientAddress')}</Label>
                 <Input
                   value={formData.client_address ?? ''}
                   onChange={(e) => setFormData({ ...formData, client_address: e.target.value })}
-                  placeholder="Address"
+                  placeholder={t('invoices.clientAddress')}
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-2 gap-4">
               <div className="space-y-2">
-                <Label>Invoice Date</Label>
+                <Label>{t('invoices.invoiceDate')}</Label>
                 <Input
                   type="date"
                   value={formData.date}
@@ -502,7 +504,7 @@ function InvoicesPage() {
                 />
               </div>
               <div className="space-y-2">
-                <Label>Due Date</Label>
+                <Label>{t('invoices.dueDate')}</Label>
                 <Input
                   type="date"
                   value={formData.due_date}
@@ -514,13 +516,13 @@ function InvoicesPage() {
 
             {/* Line Items */}
             <div className="space-y-2">
-              <Label>Line Items</Label>
+              <Label>{t('invoices.lineItems')}</Label>
               <div className="space-y-2">
                 {(formData.items || []).map((item, index) => (
                   <div key={index} className="grid grid-cols-12 gap-2 items-end">
                     <div className="col-span-5">
                       <Input
-                        placeholder="Description"
+                        placeholder={t('common.description')}
                         value={item.description}
                         onChange={(e) => handleItemChange(index, 'description', e.target.value)}
                       />
@@ -528,7 +530,7 @@ function InvoicesPage() {
                     <div className="col-span-2">
                       <Input
                         type="number"
-                        placeholder="Qty"
+                        placeholder={t('invoices.quantity')}
                         min="1"
                         value={item.quantity}
                         onChange={(e) => handleItemChange(index, 'quantity', Number(e.target.value))}
@@ -537,7 +539,7 @@ function InvoicesPage() {
                     <div className="col-span-2">
                       <Input
                         type="number"
-                        placeholder="Rate"
+                        placeholder={t('invoices.rate')}
                         step="0.01"
                         min="0"
                         value={item.rate}
@@ -563,18 +565,18 @@ function InvoicesPage() {
               </div>
               <Button type="button" variant="outline" size="sm" onClick={addItem}>
                 <Plus className="mr-2 h-4 w-4" />
-                Add Item
+                {t('invoices.addItem')}
               </Button>
             </div>
 
             {/* Totals */}
             <div className="space-y-2 border-t pt-4">
               <div className="flex justify-between">
-                <span>Subtotal</span>
+                <span>{t('common.subtotal')}</span>
                 <span className="font-medium">{formatCurrency(formData.subtotal || 0)}</span>
               </div>
               <div className="flex items-center justify-between gap-4">
-                <span>Tax Rate (%)</span>
+                <span>{t('invoices.taxRate')}</span>
                 <Input
                   type="number"
                   step="0.01"
@@ -585,31 +587,31 @@ function InvoicesPage() {
                 />
               </div>
               <div className="flex justify-between">
-                <span>Tax Amount</span>
+                <span>{t('invoices.taxAmount')}</span>
                 <span className="font-medium">{formatCurrency(formData.tax_amount || 0)}</span>
               </div>
               <div className="flex justify-between text-lg font-bold">
-                <span>Total</span>
+                <span>{t('common.total')}</span>
                 <span>{formatCurrency(formData.total || 0)}</span>
               </div>
             </div>
 
             <div className="space-y-2">
-              <Label>Notes</Label>
+              <Label>{t('common.notes')}</Label>
               <Textarea
                 value={formData.notes ?? ''}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                placeholder="Payment terms, thank you message, etc."
+                placeholder={t('invoices.paymentTerms')}
                 rows={2}
               />
             </div>
 
             <DialogFooter>
               <Button type="button" variant="outline" onClick={handleCloseDialog}>
-                Cancel
+                {t('common.cancel')}
               </Button>
               <Button type="submit" disabled={mutating}>
-                {mutating ? 'Saving...' : editingInvoice ? 'Update' : 'Create'}
+                {mutating ? t('common.saving') : editingInvoice ? t('common.update') : t('common.create')}
               </Button>
             </DialogFooter>
           </form>
@@ -620,43 +622,43 @@ function InvoicesPage() {
       <Dialog open={isPreviewOpen} onOpenChange={setIsPreviewOpen}>
         <DialogContent className="max-w-2xl">
           <DialogHeader>
-            <DialogTitle>Invoice Preview</DialogTitle>
+            <DialogTitle>{t('invoices.invoicePreview')}</DialogTitle>
           </DialogHeader>
           {previewInvoice && (
             <div className="space-y-4">
               <div className="flex justify-between">
                 <div>
-                  <h2 className="text-2xl font-bold">Delgon Services</h2>
-                  <p className="text-muted-foreground">Home Cleaning Services</p>
+                  <h2 className="text-2xl font-bold">{t('app.title')}</h2>
+                  <p className="text-muted-foreground">{t('invoices.homeCleaningServices')}</p>
                 </div>
                 <div className="text-right">
                   <p className="font-mono text-lg">{previewInvoice.invoice_number}</p>
                   <Badge variant={STATUS_COLORS[previewInvoice.status]}>
-                    {previewInvoice.status.charAt(0).toUpperCase() + previewInvoice.status.slice(1)}
+                    {t(STATUS_TRANSLATION_KEYS[previewInvoice.status])}
                   </Badge>
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-4 text-sm">
                 <div>
-                  <p className="font-medium">Bill To:</p>
+                  <p className="font-medium">{t('invoices.billTo')}</p>
                   <p>{previewInvoice.client_name}</p>
                   {previewInvoice.client_email && <p>{previewInvoice.client_email}</p>}
                   {previewInvoice.client_address && <p>{previewInvoice.client_address}</p>}
                 </div>
                 <div className="text-right">
-                  <p>Date: {formatDate(previewInvoice.date)}</p>
-                  <p>Due: {formatDate(previewInvoice.due_date)}</p>
+                  <p>{t('common.date')}: {formatDate(previewInvoice.date)}</p>
+                  <p>{t('invoices.dueDate')}: {formatDate(previewInvoice.due_date)}</p>
                 </div>
               </div>
 
               <Table>
                 <TableHeader>
                   <TableRow>
-                    <TableHead>Description</TableHead>
-                    <TableHead className="text-right">Qty</TableHead>
-                    <TableHead className="text-right">Rate</TableHead>
-                    <TableHead className="text-right">Amount</TableHead>
+                    <TableHead>{t('common.description')}</TableHead>
+                    <TableHead className="text-right">{t('invoices.quantity')}</TableHead>
+                    <TableHead className="text-right">{t('invoices.rate')}</TableHead>
+                    <TableHead className="text-right">{t('common.amount')}</TableHead>
                   </TableRow>
                 </TableHeader>
                 <TableBody>
@@ -672,11 +674,11 @@ function InvoicesPage() {
               </Table>
 
               <div className="space-y-1 text-right">
-                <p>Subtotal: {formatCurrency(previewInvoice.subtotal)}</p>
+                <p>{t('common.subtotal')}: {formatCurrency(previewInvoice.subtotal)}</p>
                 {previewInvoice.tax_rate > 0 && (
-                  <p>Tax ({previewInvoice.tax_rate}%): {formatCurrency(previewInvoice.tax_amount)}</p>
+                  <p>{t('invoices.taxAmount')} ({previewInvoice.tax_rate}%): {formatCurrency(previewInvoice.tax_amount)}</p>
                 )}
-                <p className="text-xl font-bold">Total: {formatCurrency(previewInvoice.total)}</p>
+                <p className="text-xl font-bold">{t('common.total')}: {formatCurrency(previewInvoice.total)}</p>
               </div>
 
               {previewInvoice.notes && (
@@ -688,12 +690,12 @@ function InvoicesPage() {
           )}
           <DialogFooter>
             <Button variant="outline" onClick={() => setIsPreviewOpen(false)}>
-              Close
+              {t('common.close')}
             </Button>
             {previewInvoice && (
               <Button onClick={() => handleDownloadPDF(previewInvoice)}>
                 <Download className="mr-2 h-4 w-4" />
-                Download PDF
+                {t('common.downloadPdf')}
               </Button>
             )}
           </DialogFooter>
